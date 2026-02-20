@@ -4,44 +4,52 @@ namespace QuantityMeasurementApp;
 
 public class QuantityMeasurementApp
 {
-    public class Feet(double value) : Measurement<Feet>(value)
+        public class Feet(double value) : Measurement<Feet>(value)
     {
         public override string ToString() => $"{_value} ft";
     }
+
     public class Inches(double value) : Measurement<Inches>(value)
     {
         public override string ToString() => $"{_value} in";
     }
 
-    public static void DemonstrateFeetEquality()
+    public static bool LengthEquality(Length length1, Length length2)
     {
-        Feet f1 = new(1.0);
-        Feet f2 = new(1.0);
-        Feet f3 = new(2.0);
-
-        Console.WriteLine("--- Feet Equality ---");
-        Console.WriteLine($"Comparing {f1} and {f2}: {f1.Equals(f2)}");
-        Console.WriteLine($"Comparing {f1} and {f3}: {f1.Equals(f3)}");   
-        Console.WriteLine($"Comparing {f1} with null:   {f1.Equals(null)}");  
-        Console.WriteLine($"Comparing {f1} with itself: {f1.Equals(f1)}");   
+        bool result = length1.Equals(length2);
+        Console.WriteLine($"Comparing [{length1}] and [{length2}]: {result}");
+        return result;
     }
 
-    public static void DemonstrateInchesEquality()
+    public static bool LengthComparison(
+        double value1, LengthUnit unit1,
+        double value2, LengthUnit unit2)
     {
-        Inches i1 = new(1.0);
-        Inches i2 = new(1.0);
-        Inches i3 = new(2.0);
-
-        Console.WriteLine("\n--- Inches Equality ---");
-        Console.WriteLine($"Comparing {i1} and {i2}: {i1.Equals(i2)}");       
-        Console.WriteLine($"Comparing {i1} and {i3}: {i1.Equals(i3)}");       
-        Console.WriteLine($"Comparing {i1} with null:   {i1.Equals(null)}");
-        Console.WriteLine($"Comparing {i1} with itself: {i1.Equals(i1)}");   
+        Length length1 = new(value1, unit1);
+        Length length2 = new(value2, unit2);
+        return LengthEquality(length1, length2);
     }
 
     public static void Main(string[] args)
     {
-        DemonstrateFeetEquality();
-        DemonstrateInchesEquality();
+        Console.WriteLine("--- Feet to Inches ---");
+        LengthComparison(1.0,  LengthUnit.Feet,        12.0,     LengthUnit.Inches);   // true
+        LengthComparison(1.0,  LengthUnit.Feet,        13.0,     LengthUnit.Inches);      // false
+
+        Console.WriteLine("\n--- Yards to Inches ---");
+        LengthComparison(1.0,  LengthUnit.Yards,       36.0,     LengthUnit.Inches);      // true
+        LengthComparison(1.0,  LengthUnit.Yards,       12.0,     LengthUnit.Inches);  // false
+
+        Console.WriteLine("\n--- Yards to Feet ---");
+        LengthComparison(1.0,  LengthUnit.Yards,       3.0,      LengthUnit.Feet);     // true
+        LengthComparison(3.0,  LengthUnit.Feet,        1.0,      LengthUnit.Yards);       // true
+
+        Console.WriteLine("\n--- Centimeters to Inches ---");
+        LengthComparison(1.0,   LengthUnit.Centimeters, 0.393701, LengthUnit.Inches);    // true
+        LengthComparison(100.0, LengthUnit.Centimeters, 39.3701,  LengthUnit.Inches);     // true
+
+        Console.WriteLine("\n--- Centimeters to Feet ---");
+        LengthComparison(30.48, LengthUnit.Centimeters, 1.0,      LengthUnit.Feet);       // true
+        LengthComparison(1.0,   LengthUnit.Centimeters, 1.0,      LengthUnit.Feet);       // false
     }
 }
