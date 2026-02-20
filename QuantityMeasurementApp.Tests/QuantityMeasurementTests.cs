@@ -1,156 +1,143 @@
 using NUnit.Framework;
-using QuantityMeasurementApp;
 using static QuantityMeasurementApp.QuantityMeasurementApp;
 
-namespace QuantityMeasurementApp.Tests
+namespace QuantityMeasurementApp.Tests;
+
+[TestFixture]
+public class QuantityMeasurementTests
 {
-    [TestFixture]
-    public class FeetEqualityTests
+    // feet equality tests
+
+    [Test]
+    public void GivenTwoFeetWithSameValue_WhenCompared_ThenShouldBeEqual()
     {
+        Feet feet1 = new(1.0);
+        Feet feet2 = new(1.0);
 
-        //feet euality tests
-        [Test]
-        public void GivenTwoFeetWithSameValue()
-        {
-            Feet feet1 = new Feet(1.0);
-            Feet feet2 = new Feet(1.0);
+        Assert.That(feet1.Equals(feet2), Is.True);
+    }
 
-            bool result = feet1.Equals(feet2);
+    [Test]
+    public void GivenTwoFeetWithDifferentValues_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Feet feet1 = new(1.0);
+        Feet feet2 = new(2.0);
 
-            Assert.That(result, Is.True, "Two Feet objects with the same value (1.0 ft) should be equal.");
-        }
+        Assert.That(feet1.Equals(feet2), Is.False);
+    }
 
-        [Test]
-        public void GivenTwoFeetWithDifferentValues()
-        {
-            Feet feet1 = new Feet(1.0);
-            Feet feet2 = new Feet(2.0);
+    [Test]
+    public void GivenFeetAndNull_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Feet feet = new(1.0);
 
-            bool result = feet1.Equals(feet2);
+        Assert.That(feet.Equals(null), Is.False);
+    }
 
-            Assert.That(result, Is.False, "Two Feet objects with different values (1.0 ft vs 2.0 ft) should not be equal.");
-        }
+    [Test]
+    public void GivenFeetAndDifferentClass_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Feet feet = new(1.0);
+        string nonFeet = "1.0";
 
-        [Test]
-        public void GivenFeetObjectAndNull()
-        {
-            Feet feet1 = new Feet(1.0);
+        Assert.That(feet.Equals(nonFeet), Is.False);
+    }
 
-            bool result = feet1.Equals(null);
+    [Test]
+    public void GivenSameFeetReference_WhenCompared_ThenShouldBeEqual()
+    {
+        Feet feet = new(1.0);
 
-            Assert.That(result, Is.False, "A Feet object should never be equal to null.");
-        }
+        Assert.That(feet.Equals(feet), Is.True);
+    }
 
-        [Test]
-        public void GivenFeetObjectAndDifferentClass()
-        {
-            Feet feet1 = new Feet(1.0);
-            string nonNumericInput = "1.0";
+    [Test]
+    public void GivenTwoEqualFeet_WhenComparedSymmetrically_ThenBothShouldBeEqual()
+    {
+        Feet f1 = new(3.0);
+        Feet f2 = new(3.0);
 
-            bool result = feet1.Equals(nonNumericInput);
+        Assert.That(f1.Equals(f2), Is.True);
+        Assert.That(f2.Equals(f1), Is.True);
+    }
 
-            Assert.That(result, Is.False, "A Feet object should not be equal to a non-Feet object (type safety check).");
-        }
+    [Test]
+    public void GivenThreeEqualFeet_WhenComparedTransitively_ThenAllShouldBeEqual()
+    {
+        Feet a = new(5.0);
+        Feet b = new(5.0);
+        Feet c = new(5.0);
 
-        [Test]
-        public void GivenSameFeetReference_WhenCompared_ThenShouldBeEqual()
-        {
-            Feet feet1 = new Feet(1.0);
+        Assert.That(a.Equals(b), Is.True);
+        Assert.That(b.Equals(c), Is.True);
+        Assert.That(a.Equals(c), Is.True);
+    }
 
-            bool result = feet1.Equals(feet1);
+    // inches equality tests
 
-            Assert.That(result, Is.True, "A Feet object should always be equal to itself (reflexive property).");
-        }
+    [Test]
+    public void GivenTwoInchesWithSameValue_WhenCompared_ThenShouldBeEqual()
+    {
+        Inches inches1 = new(1.0);
+        Inches inches2 = new(1.0);
 
-        [Test]
-        public void GivenTwoEqualFeet_WhenComparedSymmetrically_ThenBothShouldBeEqual()
-        {
-            Feet feet1 = new Feet(3.0);
-            Feet feet2 = new Feet(3.0);
+        Assert.That(inches1.Equals(inches2), Is.True);
+    }
 
-            bool result1 = feet1.Equals(feet2);
-            bool result2 = feet2.Equals(feet1);
+    [Test]
+    public void GivenTwoInchesWithDifferentValues_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Inches inches1 = new(1.0);
+        Inches inches2 = new(2.0);
 
-            Assert.That(result1, Is.True);
-            Assert.That(result2, Is.True);
-        }
+        Assert.That(inches1.Equals(inches2), Is.False);
+    }
 
-        [Test]
-        public void GivenThreeEqualFeet_WhenComparedTransitively_ThenAllShouldBeEqual()
-        {
-            Feet feetA = new Feet(5.0);
-            Feet feetB = new Feet(5.0);
-            Feet feetC = new Feet(5.0);
+    [Test]
+    public void GivenInchesAndNull_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Inches inches = new(1.0);
 
-            Assert.That(feetA.Equals(feetB), Is.True);
-            Assert.That(feetB.Equals(feetC), Is.True);
-            Assert.That(feetA.Equals(feetC), Is.True);
-        }
+        Assert.That(inches.Equals(null), Is.False);
+    }
 
-        // inches equality tests
+    [Test]
+    public void GivenInchesAndDifferentClass_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Inches inches = new(1.0);
+        string nonInches = "1.0";
 
-        [Test]
-        public void GivenTwoInchesWithSameValue()
-        {
-            Inches inches1 = new Inches(1.0);
-            Inches inches2 = new Inches(1.0);
+        Assert.That(inches.Equals(nonInches), Is.False);
+    }
 
-            bool result = inches1.Equals(inches2);
+    [Test]
+    public void GivenSameInchesReference_WhenCompared_ThenShouldBeEqual()
+    {
+        Inches inches = new(1.0);
 
-            Assert.That(result, Is.True, "Two Inches objects with the same value (1.0 in) should be equal.");
-        }
+        Assert.That(inches.Equals(inches), Is.True);
+    }
 
-        [Test]
-        public void GivenTwoInchesWithDifferentValues()
-        {
-            Inches inches1 = new Inches(1.0);
-            Inches inches2 = new Inches(2.0);
+    // cross-class equality tests
 
-            bool result = inches1.Equals(inches2);
+    [Test]
+    public void GivenFeetAndInchesWithSameNumericValue_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Feet feet = new(1.0);
+        Inches inches = new(1.0);
 
-            Assert.That(result, Is.False, "Two Inches objects with different values should not be equal.");
-        }
+        Assert.That(feet.Equals(inches), Is.False);
+    }
 
-        [Test]
-        public void GivenInchesObjectAndNull()
-        {
-            Inches inches1 = new Inches(1.0);
+    [Test]
+    public void GivenThreeEqualInches_WhenComparedTransitively_ThenAllShouldBeEqual()
+    {
+        Inches a = new(5.0);
+        Inches b = new(5.0);
+        Inches c = new(5.0);
 
-            bool result = inches1.Equals(null);
-
-            Assert.That(result, Is.False, "An Inches object should never be equal to null.");
-        }
-
-        [Test]
-        public void GivenInchesObjectAndDifferentClass()
-        {
-            Inches inches1 = new Inches(1.0);
-            string nonNumericInput = "1.0";
-
-            bool result = inches1.Equals(nonNumericInput);
-
-            Assert.That(result, Is.False, "An Inches object should not be equal to a non-Inches object.");
-        }
-
-        [Test]
-        public void GivenSameInchesReference_WhenCompared_ThenShouldBeEqual()
-        {
-            Inches inches1 = new Inches(1.0);
-
-            bool result = inches1.Equals(inches1);
-
-            Assert.That(result, Is.True);
-        }
-
-        [Test]
-        public void GivenFeetAndInchesWithSameNumericValue()
-        {
-            Feet feet = new Feet(1.0);
-            Inches inches = new Inches(1.0);
-
-            bool result = feet.Equals(inches);
-
-            Assert.That(result, Is.False, "Feet and Inches should not be equal even if numeric value is same.");
-        }
+        Assert.That(a.Equals(b), Is.True);
+        Assert.That(b.Equals(c), Is.True);
+        Assert.That(a.Equals(c), Is.True);
     }
 }
