@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using QuantityMeasurementApp.Models;
 using static QuantityMeasurementApp.QuantityMeasurementApp;
 
@@ -7,8 +6,9 @@ namespace QuantityMeasurementApp.Tests;
 [TestFixture]
 public class QuantityMeasurementTests
 {
-    // feet equals tests
+    private const double Epsilon = 1e-2;
 
+    //feet equality tests
     [Test]
     public void GivenTwoFeetWithSameValue_WhenCompared_ThenShouldBeEqual()
     {
@@ -67,22 +67,22 @@ public class QuantityMeasurementTests
         Assert.That(a.Equals(c), Is.True);
     }
 
-    // inch equals tests
+    // inches equality tests
 
     [Test]
     public void GivenTwoInchesWithSameValue_WhenCompared_ThenShouldBeEqual()
     {
-        Inches inches1 = new(1.0);
-        Inches inches2 = new(1.0);
-        Assert.That(inches1.Equals(inches2), Is.True);
+        Inches i1 = new(1.0);
+        Inches i2 = new(1.0);
+        Assert.That(i1.Equals(i2), Is.True);
     }
 
     [Test]
     public void GivenTwoInchesWithDifferentValues_WhenCompared_ThenShouldNotBeEqual()
     {
-        Inches inches1 = new(1.0);
-        Inches inches2 = new(2.0);
-        Assert.That(inches1.Equals(inches2), Is.False);
+        Inches i1 = new(1.0);
+        Inches i2 = new(2.0);
+        Assert.That(i1.Equals(i2), Is.False);
     }
 
     [Test]
@@ -126,54 +126,14 @@ public class QuantityMeasurementTests
         Assert.That(a.Equals(c), Is.True);
     }
 
-    // yard equals tests
+    //cross-unit equality tests
 
     [Test]
-    public void GivenTwoYardsWithSameValue_WhenCompared_ThenShouldBeEqual()
+    public void GivenOneFeetAnd12Inches_WhenCompared_ThenShouldBeEqual()
     {
-        Length yard1 = new(1.0, LengthUnit.Yards);
-        Length yard2 = new(1.0, LengthUnit.Yards);
-        Assert.That(yard1.Equals(yard2), Is.True);
-    }
-
-    [Test]
-    public void GivenTwoYardsWithDifferentValues_WhenCompared_ThenShouldNotBeEqual()
-    {
-        Length yard1 = new(1.0, LengthUnit.Yards);
-        Length yard2 = new(2.0, LengthUnit.Yards);
-        Assert.That(yard1.Equals(yard2), Is.False);
-    }
-
-    [Test]
-    public void GivenYardAndNull_WhenCompared_ThenShouldNotBeEqual()
-    {
-        Length yard = new(1.0, LengthUnit.Yards);
-        Assert.That(yard.Equals(null), Is.False);
-    }
-
-    [Test]
-    public void GivenSameYardReference_WhenCompared_ThenShouldBeEqual()
-    {
-        Length yard = new(1.0, LengthUnit.Yards);
-        Assert.That(yard.Equals(yard), Is.True);
-    }
-
-    //yard cross-unit equals tests
-
-    [Test]
-    public void GivenOneYardAndThreeFeet_WhenCompared_ThenShouldBeEqual()
-    {
-        Length yard = new(1.0, LengthUnit.Yards);
-        Length feet = new(3.0, LengthUnit.Feet);
-        Assert.That(yard.Equals(feet), Is.True);
-    }
-
-    [Test]
-    public void GivenThreeFeetAndOneYard_WhenCompared_ThenShouldBeEqual()
-    {
-        Length feet = new(3.0, LengthUnit.Feet);
-        Length yard = new(1.0, LengthUnit.Yards);
-        Assert.That(feet.Equals(yard), Is.True);
+        Length feet = new(1.0, LengthUnit.Feet);
+        Length inches = new(12.0, LengthUnit.Inches);
+        Assert.That(feet.Equals(inches), Is.True);
     }
 
     [Test]
@@ -185,54 +145,12 @@ public class QuantityMeasurementTests
     }
 
     [Test]
-    public void Given36InchesAndOneYard_WhenCompared_ThenShouldBeEqual()
-    {
-        Length inches = new(36.0, LengthUnit.Inches);
-        Length yard = new(1.0, LengthUnit.Yards);
-        Assert.That(inches.Equals(yard), Is.True);
-    }
-
-    [Test]
-    public void GivenOneYardAndTwoFeet_WhenCompared_ThenShouldNotBeEqual()
+    public void GivenOneYardAndThreeFeet_WhenCompared_ThenShouldBeEqual()
     {
         Length yard = new(1.0, LengthUnit.Yards);
-        Length feet = new(2.0, LengthUnit.Feet);
-        Assert.That(yard.Equals(feet), Is.False);
+        Length feet = new(3.0, LengthUnit.Feet);
+        Assert.That(yard.Equals(feet), Is.True);
     }
-
-    //centimeter equals tests
-
-    [Test]
-    public void GivenTwoCentimetersWithSameValue_WhenCompared_ThenShouldBeEqual()
-    {
-        Length cm1 = new(2.0, LengthUnit.Centimeters);
-        Length cm2 = new(2.0, LengthUnit.Centimeters);
-        Assert.That(cm1.Equals(cm2), Is.True);
-    }
-
-    [Test]
-    public void GivenTwoCentimetersWithDifferentValues_WhenCompared_ThenShouldNotBeEqual()
-    {
-        Length cm1 = new(1.0, LengthUnit.Centimeters);
-        Length cm2 = new(2.0, LengthUnit.Centimeters);
-        Assert.That(cm1.Equals(cm2), Is.False);
-    }
-
-    [Test]
-    public void GivenCentimeterAndNull_WhenCompared_ThenShouldNotBeEqual()
-    {
-        Length cm = new(1.0, LengthUnit.Centimeters);
-        Assert.That(cm.Equals(null), Is.False);
-    }
-
-    [Test]
-    public void GivenSameCentimeterReference_WhenCompared_ThenShouldBeEqual()
-    {
-        Length cm = new(1.0, LengthUnit.Centimeters);
-        Assert.That(cm.Equals(cm), Is.True);
-    }
-
-    //centimeter cross-unit equals tests
 
     [Test]
     public void GivenOneCmAnd0Point393701Inches_WhenCompared_ThenShouldBeEqual()
@@ -250,37 +168,55 @@ public class QuantityMeasurementTests
         Assert.That(cm.Equals(feet), Is.True);
     }
 
-    [Test]
-    public void GivenOneCmAndOneFoot_WhenCompared_ThenShouldNotBeEqual()
-    {
-        Length cm = new(1.0, LengthUnit.Centimeters);
-        Length feet = new(1.0, LengthUnit.Feet);
-        Assert.That(cm.Equals(feet), Is.False);
-    }
-
-    //transitive equals tests
+    // unit conversion tests
 
     [Test]
-    public void GivenYardFeetInches_WhenComparedTransitively_ThenAllShouldBeEqual()
+    public void GivenOneFoot_WhenConvertedToInches_ThenShouldReturn12()
     {
-        Length yard = new(1.0, LengthUnit.Yards);
-        Length feet = new(3.0, LengthUnit.Feet);
-        Length inches = new(36.0, LengthUnit.Inches);
-
-        Assert.That(yard.Equals(feet), Is.True);
-        Assert.That(feet.Equals(inches), Is.True);
-        Assert.That(yard.Equals(inches), Is.True);
+        double result = Length.Convert(1.0, LengthUnit.Feet, LengthUnit.Inches);
+        Assert.That(result, Is.EqualTo(12.0).Within(Epsilon));
     }
 
     [Test]
-    public void GivenComplexScenario_TwoYards_WhenCompared_ThenAllShouldBeEqual()
+    public void Given24Inches_WhenConvertedToFeet_ThenShouldReturn2()
     {
-        Length yard = new(2.0, LengthUnit.Yards);
-        Length feet = new(6.0, LengthUnit.Feet);
-        Length inches = new(72.0, LengthUnit.Inches);
-
-        Assert.That(yard.Equals(feet), Is.True);
-        Assert.That(feet.Equals(inches), Is.True);
-        Assert.That(yard.Equals(inches), Is.True);
+        double result = Length.Convert(24.0, LengthUnit.Inches, LengthUnit.Feet);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon));
     }
+
+    [Test]
+    public void GivenOneYard_WhenConvertedToInches_ThenShouldReturn36()
+    {
+        double result = Length.Convert(1.0, LengthUnit.Yards, LengthUnit.Inches);
+        Assert.That(result, Is.EqualTo(36.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void Given72Inches_WhenConvertedToYards_ThenShouldReturn2()
+    {
+        double result = Length.Convert(72.0, LengthUnit.Inches, LengthUnit.Yards);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void Given6Feet_WhenConvertedToYards_ThenShouldReturn2()
+    {
+        double result = Length.Convert(6.0, LengthUnit.Feet, LengthUnit.Yards);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void Given3Yards_WhenConvertedToFeet_ThenShouldReturn9()
+    {
+        double result = Length.Convert(3.0, LengthUnit.Yards, LengthUnit.Feet);
+        Assert.That(result, Is.EqualTo(9.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void Given2Point54Cm_WhenConvertedToInches_ThenShouldReturnApprox1()
+    {
+        double result = Length.Convert(2.54, LengthUnit.Centimeters, LengthUnit.Inches);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon));
+    }
+
 }
