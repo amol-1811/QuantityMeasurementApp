@@ -35,6 +35,11 @@ public class Length
     private double ConvertToBaseUnit() =>
         Math.Round(_value * ConversionFactors[_unit], 9);
 
+    //this is helper method extracted to avoid duplication between ConvertTo and Add() 
+    private static double ConvertFromBaseToTargetUnit(
+        double lengthInInches, LengthUnit targetUnit) =>
+        Math.Round(lengthInInches / ConversionFactors[targetUnit], 3);
+
     public bool Compare(Length thatLength) =>
         Math.Abs(ConvertToBaseUnit() - thatLength.ConvertToBaseUnit()) < Tolerance;
 
@@ -44,14 +49,37 @@ public class Length
             throw new ArgumentException(
                 $"Unsupported target unit: {targetUnit}", nameof(targetUnit));
 
-        // 1st -  normalize to base unit (Inches)
         double baseValue = ConvertToBaseUnit();
-        // 2nd- convert from base to target unit
-        double convertedValue = baseValue / ConversionFactors[targetUnit];
-        // 3rd -  round to 2 decimal places
-        double roundedValue = Math.Round(convertedValue, 2);
-        // 4th - return new Length instance
-        return new Length(roundedValue, targetUnit);
+        double convertedValue = ConvertFromBaseToTargetUnit(baseValue, targetUnit);
+        return new Length(convertedValue, targetUnit);
+    }
+
+    public Length Add(Length thatLength)
+    {
+        ArgumentNullException.ThrowIfNull(thatLength, nameof(thatLength));
+        return AddAndConvert(thatLength, _unit);
+    }
+
+    public Length Add(Length length, LengthUnit targetUnit)
+    {
+        ArgumentNullException.ThrowIfNull(length, nameof(length));
+        return AddAndConvert(length, targetUnit);
+    }
+
+    private Length AddAndConvert(Length length, LengthUnit targetUnit)
+    {
+        // convert both lengths to the base unit (inches) perform addition then convert back to target unit
+        double thisInBase = ConvertToBaseUnit();
+        double otherInBase = length.ConvertToBaseUnit();
+
+        // sum in base unit (inches)
+        double sumInBase = thisInBase + otherInBase;
+
+        // convert the sum from base unit to target unit
+        double resultValue = ConvertFromBaseToTargetUnit(sumInBase, targetUnit);
+
+        // return new Length with the result value and target unit
+        return new Length(resultValue, targetUnit);
     }
 
     public static double Convert(double value, LengthUnit sourceUnit, LengthUnit targetUnit)
@@ -67,7 +95,7 @@ public class Length
         if (!ConversionFactors.ContainsKey(targetUnit))
             throw new ArgumentException(
                 $"Unsupported target unit: {targetUnit}", nameof(targetUnit));
-                
+
         double result = value * (ConversionFactors[sourceUnit] / ConversionFactors[targetUnit]);
         return Math.Round(result, 2);
     }

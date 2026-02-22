@@ -4,7 +4,7 @@ namespace QuantityMeasurementApp;
 
 public class QuantityMeasurementApp
 {
-        public class Feet(double value) : Measurement<Feet>(value)
+    public class Feet(double value) : Measurement<Feet>(value)
     {
         public override string ToString() => $"{_value} ft";
     }
@@ -47,39 +47,48 @@ public class QuantityMeasurementApp
         return converted;
     }
 
+    //demonstrating addition of two lengths
+    public static Length LengthAddition(Length length1, Length length2)
+    {
+        Length result = length1.Add(length2);
+        Console.WriteLine($"Adding [{length1}] + [{length2}] → [{result}]");
+        return result;
+    }
+
+    // demonstrating addition of two lengths with explicit target unit
+    public static Length LengthAddition(
+    Length length1, Length length2, LengthUnit targetUnit)
+    {
+        Length result = length1.Add(length2, targetUnit);
+        Console.WriteLine(
+            $"Adding [{length1}] + [{length2}] in {targetUnit} → [{result}]");
+        return result;
+    }
+
     public static void Main(string[] args)
     {
-        Console.WriteLine("--- Unit-to-Unit Conversion ---\n");
+        Console.WriteLine("--- Addition with Target Unit Specification ---\n");
 
-        // Overload 1: raw value conversions
-        Console.WriteLine("Feet to Inches:");
-        LengthConversion(1.0, LengthUnit.Feet,   LengthUnit.Inches);  // get 12.0
-        LengthConversion(3.0, LengthUnit.Feet,   LengthUnit.Inches);  // 36.0
+        // UC6 backward compatible
+        Console.WriteLine("--- UC6: Result in first operand's unit ---");
+        LengthAddition(new(1.0, LengthUnit.Feet), new(12.0, LengthUnit.Inches));
+        LengthAddition(new(12.0, LengthUnit.Inches), new(1.0, LengthUnit.Feet));
 
-        Console.WriteLine("\nYards to Inches:");
-        LengthConversion(1.0, LengthUnit.Yards,  LengthUnit.Inches);  // 36.0
-        LengthConversion(2.0, LengthUnit.Yards,  LengthUnit.Inches);  // 72.0
-
-        Console.WriteLine("\nYards to Feet:");
-        LengthConversion(3.0, LengthUnit.Yards,  LengthUnit.Feet);    // 9.0
-        LengthConversion(6.0, LengthUnit.Feet,   LengthUnit.Yards);   // 2.0
-
-        Console.WriteLine("\nCentimeters to Inches:");
-        LengthConversion(1.0,   LengthUnit.Centimeters, LengthUnit.Inches); // 0.39
-        LengthConversion(100.0, LengthUnit.Centimeters, LengthUnit.Inches); // 39.37
-
-        Console.WriteLine("\nCentimeters to Feet:");
-        LengthConversion(30.48, LengthUnit.Centimeters, LengthUnit.Feet);   // 1.0
-
-        Console.WriteLine("\nOverload 2: existing Length instance:");
-        Length lengthInYards = new(2.0, LengthUnit.Yards);
-        LengthConversion(lengthInYards, LengthUnit.Inches);  // 72.0
-        LengthConversion(lengthInYards, LengthUnit.Feet);    // 6.0
-
-        Console.WriteLine("\nstatic convert() API:");
-        Console.WriteLine($"Convert(1.0, Feet, Inches)   = {Length.Convert(1.0,  LengthUnit.Feet,   LengthUnit.Inches)}");
-        Console.WriteLine($"Convert(36.0, Inches, Yards) = {Length.Convert(36.0, LengthUnit.Inches, LengthUnit.Yards)}");
-        Console.WriteLine($"Convert(0.0, Feet, Inches)   = {Length.Convert(0.0,  LengthUnit.Feet,   LengthUnit.Inches)}");
-        Console.WriteLine($"Convert(-1.0, Feet, Inches)  = {Length.Convert(-1.0, LengthUnit.Feet,   LengthUnit.Inches)}");
+        // UC7: explicit target unit
+        Console.WriteLine("\n--- UC7: Explicit target unit ---");
+        LengthAddition(
+            new(1.0, LengthUnit.Feet), new(12.0, LengthUnit.Inches), LengthUnit.Feet);
+        LengthAddition(
+            new(1.0, LengthUnit.Feet), new(12.0, LengthUnit.Inches), LengthUnit.Inches);
+        LengthAddition(
+            new(1.0, LengthUnit.Feet), new(12.0, LengthUnit.Inches), LengthUnit.Yards);
+        LengthAddition(
+            new(1.0, LengthUnit.Yards), new(3.0, LengthUnit.Feet), LengthUnit.Yards);
+        LengthAddition(
+            new(36.0, LengthUnit.Inches), new(1.0, LengthUnit.Yards), LengthUnit.Feet);
+        LengthAddition(
+            new(5.0, LengthUnit.Feet), new(0.0, LengthUnit.Inches), LengthUnit.Yards);
+        LengthAddition(
+            new(5.0, LengthUnit.Feet), new(-2.0, LengthUnit.Feet), LengthUnit.Inches);
     }
 }
