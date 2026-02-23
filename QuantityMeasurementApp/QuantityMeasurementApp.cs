@@ -91,5 +91,29 @@ public class QuantityMeasurementApp
             new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram),
             new Quantity<WeightUnit>(2.20462, WeightUnit.Pound),
             WeightUnit.Kilogram);
+
+        Console.WriteLine("\n--- Volume Equality ---");
+        DemonstrateEquality(
+            new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre),
+            new Quantity<VolumeUnit>(1000.0, VolumeUnit.Millilitre));
+        DemonstrateEquality(
+            new Quantity<VolumeUnit>(1.0,     VolumeUnit.Gallon),
+            new Quantity<VolumeUnit>(3.78541, VolumeUnit.Litre));
+
+        Console.WriteLine("\n--- Volume Conversion ---");
+        DemonstrateConversion(
+            new Quantity<VolumeUnit>(1.0, VolumeUnit.Litre), VolumeUnit.Millilitre);
+        DemonstrateConversion(
+            new Quantity<VolumeUnit>(1.0, VolumeUnit.Gallon), VolumeUnit.Litre);
+
+        Console.WriteLine("\n--- Volume Addition ---");
+        DemonstrateAddition(
+            new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre),
+            new Quantity<VolumeUnit>(1000.0, VolumeUnit.Millilitre),
+            VolumeUnit.Litre);
+        DemonstrateAddition(
+            new Quantity<VolumeUnit>(1.0,     VolumeUnit.Gallon),
+            new Quantity<VolumeUnit>(3.78541, VolumeUnit.Litre),
+            VolumeUnit.Gallon);
     }
 }
