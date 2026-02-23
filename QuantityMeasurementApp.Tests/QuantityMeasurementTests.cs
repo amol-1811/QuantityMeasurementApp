@@ -583,4 +583,352 @@ public class QuantityMeasurementTests
         Assert.That(backToYards, Is.EqualTo(original).Within(Epsilon),
             "Round-trip Yards->Inches->Yards should preserve original value.");
     }
+
+    //UC9 - new WeightUnit tests
+
+    [Test]
+    public void GivenGramUnit_WhenGetConversionFactor_ThenShouldReturn1()
+    {
+        double factor = WeightUnit.Gram.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(1.0).Within(Epsilon),
+            "GRAM is base unit, factor should be 1.0.");
+    }
+
+    [Test]
+    public void GivenKilogramUnit_WhenGetConversionFactor_ThenShouldReturn1000()
+    {
+        double factor = WeightUnit.Kilogram.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(1000.0).Within(Epsilon),
+            "KILOGRAM factor relative to Grams should be 1000.0.");
+    }
+
+    [Test]
+    public void GivenPoundUnit_WhenGetConversionFactor_ThenShouldReturn453Point592()
+    {
+        double factor = WeightUnit.Pound.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(453.592).Within(Epsilon),
+            "POUND factor relative to Grams should be 453.592.");
+    }
+
+    [Test]
+    public void GivenMilligramUnit_WhenGetConversionFactor_ThenShouldReturn0Point001()
+    {
+        double factor = WeightUnit.Miligram.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(0.001).Within(Epsilon),
+            "MILLIGRAM factor relative to Grams should be 0.001.");
+    }
+
+    // uc9 conversion to base unit tests
+
+    [Test]
+    public void GivenOneKilogram_WhenConvertToBaseUnit_ThenShouldReturn1000Grams()
+    {
+        double result = WeightUnit.Kilogram.ConvertToBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(1000.0).Within(Epsilon),
+            "KILOGRAM.ConvertToBaseUnit: 1 kg should equal 1000 g.");
+    }
+
+    [Test]
+    public void GivenOnePound_WhenConvertToBaseUnit_ThenShouldReturn453Point592Grams()
+    {
+        double result = WeightUnit.Pound.ConvertToBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(453.592).Within(Epsilon),
+            "POUND.ConvertToBaseUnit: 1 lb should equal 453.592 g.");
+    }
+
+    [Test]
+    public void GivenOneGram_WhenConvertToBaseUnit_ThenShouldReturn1Gram()
+    {
+        double result = WeightUnit.Gram.ConvertToBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon),
+            "GRAM.ConvertToBaseUnit: already in base unit, should return unchanged.");
+    }
+
+    [Test]
+    public void GivenOneTonne_WhenConvertToBaseUnit_ThenShouldReturn1000000Grams()
+    {
+        double result = WeightUnit.Tonne.ConvertToBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(1_000_000.0).Within(1.0),
+            "TONNE.ConvertToBaseUnit: 1 t should equal 1,000,000 g.");
+    }
+
+    //uc9 conversion from base unit tests
+
+    [Test]
+    public void Given1000GramsBase_WhenConvertFromBaseToKilogram_ThenShouldReturn1()
+    {
+        double result = WeightUnit.Kilogram.ConvertFromBaseUnit(1000.0);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon),
+            "KILOGRAM.ConvertFromBaseUnit: 1000 g should return 1 kg.");
+    }
+
+    [Test]
+    public void Given453Point592GramsBase_WhenConvertFromBaseToPound_ThenShouldReturn1()
+    {
+        double result = WeightUnit.Pound.ConvertFromBaseUnit(453.592);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon),
+            "POUND.ConvertFromBaseUnit: 453.592 g should return 1 lb.");
+    }
+
+    [Test]
+    public void Given1GramBase_WhenConvertFromBaseToGram_ThenShouldReturn1()
+    {
+        double result = WeightUnit.Gram.ConvertFromBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon),
+            "GRAM.ConvertFromBaseUnit: base unit, should return unchanged.");
+    }
+
+    //uc9 weight equality tests
+
+    [Test]
+    public void kilogramEquals1000Grams()
+    {
+        Weight kg    = new(1.0,    WeightUnit.Kilogram);
+        Weight grams = new(1000.0, WeightUnit.Gram);
+        Assert.That(kg.Equals(grams), Is.True,
+            "1 kg should equal 1000 g.");
+    }
+
+    [Test]
+    public void poundEquals453Point592Grams()
+    {
+        Weight pound = new(1.0,     WeightUnit.Pound);
+        Weight grams = new(453.592, WeightUnit.Gram);
+        Assert.That(pound.Equals(grams), Is.True,
+            "1 lb should equal 453.592 g.");
+    }
+
+    [Test]
+    public void tonneEquals1000000Grams()
+    {
+        Weight tonne = new(1.0,           WeightUnit.Tonne);
+        Weight grams = new(1_000_000.0,   WeightUnit.Gram);
+        Assert.That(tonne.Equals(grams), Is.True,
+            "1 tonne should equal 1,000,000 g.");
+    }
+
+    [Test]
+    public void kilogramNotEqualToPound()
+    {
+        Weight kg    = new(1.0, WeightUnit.Kilogram);
+        Weight pound = new(1.0, WeightUnit.Pound);
+        Assert.That(kg.Equals(pound), Is.False,
+            "1 kg should NOT equal 1 lb.");
+    }
+
+    [Test]
+    public void GivenSameWeightReference_WhenCompared_ThenShouldBeEqual()
+    {
+        Weight kg = new(1.0, WeightUnit.Kilogram);
+        Assert.That(kg.Equals(kg), Is.True,
+            "Same reference should be equal (reflexive).");
+    }
+
+    [Test]
+    public void GivenWeightAndNull_WhenCompared_ThenShouldNotBeEqual()
+    {
+        Weight kg = new(1.0, WeightUnit.Kilogram);
+        Assert.That(kg.Equals(null), Is.False,
+            "Weight compared to null should return false.");
+    }
+
+    [Test]
+    public void GivenWeightAndLength_WhenCompared_ThenShouldNotBeEqual()
+    {
+        // Category Type Safety: Weight vs Length → incompatible
+        Weight kg   = new(1.0, WeightUnit.Kilogram);
+        Length feet = new(1.0, LengthUnit.Feet);
+        Assert.That(kg.Equals(feet), Is.False,
+            "Weight and Length are incompatible categories — should return false.");
+    }
+
+    [Test]
+    public void GivenZeroKilogramAndZeroGram_WhenCompared_ThenShouldBeEqual()
+    {
+        Weight kg = new(0.0, WeightUnit.Kilogram);
+        Weight g  = new(0.0, WeightUnit.Gram);
+        Assert.That(kg.Equals(g), Is.True,
+            "0 kg should equal 0 g.");
+    }
+
+    [Test]
+    public void GivenNegativeWeights_WhenCompared_ThenShouldBeEqual()
+    {
+        Weight kg = new(-1.0,    WeightUnit.Kilogram);
+        Weight g  = new(-1000.0, WeightUnit.Gram);
+        Assert.That(kg.Equals(g), Is.True,
+            "-1 kg should equal -1000 g.");
+    }
+
+    [Test]
+    public void GivenSymmetricWeightEquality_WhenCompared_ThenBothShouldBeEqual()
+    {
+        Weight kg    = new(1.0,    WeightUnit.Kilogram);
+        Weight grams = new(1000.0, WeightUnit.Gram);
+        Assert.That(kg.Equals(grams), Is.True);
+        Assert.That(grams.Equals(kg), Is.True,
+            "Weight equality should be symmetric.");
+    }
+
+    [Test]
+    public void GivenTransitiveWeightEquality_WhenCompared_ThenAllShouldBeEqual()
+    {
+        Weight a = new(1.0,    WeightUnit.Kilogram);
+        Weight b = new(1000.0, WeightUnit.Gram);
+        Weight c = new(1.0,    WeightUnit.Kilogram);
+        Assert.That(a.Equals(b), Is.True);
+        Assert.That(b.Equals(c), Is.True);
+        Assert.That(a.Equals(c), Is.True,
+            "Weight equality should be transitive.");
+    }
+
+    //uc9 weight conversion tests
+
+    [Test]
+    public void GivenOneKilogram_WhenConvertedToGram_ThenShouldReturn1000()
+    {
+        Weight kg     = new(1.0, WeightUnit.Kilogram);
+        Weight result = kg.ConvertTo(WeightUnit.Gram);
+        Assert.That(result.Equals(new Weight(1000.0, WeightUnit.Gram)), Is.True,
+            "1 kg converted to grams should return 1000 g.");
+    }
+
+    [Test]
+    public void GivenOnePound_WhenConvertedToKilogram_ThenShouldReturnApprox0Point454()
+    {
+        Weight pound  = new(1.0, WeightUnit.Pound);
+        Weight result = pound.ConvertTo(WeightUnit.Kilogram);
+        Weight expected = new(0.45, WeightUnit.Kilogram);
+        Assert.That(result.Equals(expected), Is.True,
+            "1 lb converted to kg should return ~0.454 kg.");
+    }
+
+    [Test]
+    public void GivenOneKilogram_WhenConvertedToSameUnit_ThenShouldReturnUnchanged()
+    {
+        Weight kg     = new(5.0, WeightUnit.Kilogram);
+        Weight result = kg.ConvertTo(WeightUnit.Kilogram);
+        Assert.That(result.Equals(kg), Is.True,
+            "Converting to same unit should return unchanged value.");
+    }
+
+    [Test]
+    public void GivenKilogramToGramAndBack_WhenRoundTripConverted_ThenShouldPreserveValue()
+    {
+        double original  = 3.5;
+        double toGrams   = Weight.Convert(original, WeightUnit.Kilogram, WeightUnit.Gram);
+        double backToKg  = Weight.Convert(toGrams,  WeightUnit.Gram,     WeightUnit.Kilogram);
+        Assert.That(backToKg, Is.EqualTo(original).Within(Epsilon),
+            "Round-trip Kilogram→Gram→Kilogram should preserve original value.");
+    }
+
+    //uc 9 weight addition tests
+
+    [Test]
+    public void additionOfWeightsEqualsExpected()
+    {
+        // 1 kg + 2 kg = 3 kg
+        Weight w1     = new(1.0, WeightUnit.Kilogram);
+        Weight w2     = new(2.0, WeightUnit.Kilogram);
+        Weight result = WeightAddition(w1, w2);
+        Weight expected = new(3.0, WeightUnit.Kilogram);
+        Assert.That(result.Equals(expected), Is.True,
+            "1 kg + 2 kg should return 3 kg.");
+    }
+
+    [Test]
+    public void GivenKilogramAndGram_WhenAdded_ThenShouldReturnInKilogram()
+    {
+        // 1 kg + 1000 g = 2 kg
+        Weight w1     = new(1.0,    WeightUnit.Kilogram);
+        Weight w2     = new(1000.0, WeightUnit.Gram);
+        Weight result = WeightAddition(w1, w2);
+        Weight expected = new(2.0,  WeightUnit.Kilogram);
+        Assert.That(result.Equals(expected), Is.True,
+            "1 kg + 1000 g with result in Kg should return 2 kg.");
+    }
+
+    [Test]
+    public void GivenGramAndKilogram_WhenAdded_ThenShouldReturnInGram()
+    {
+        // 500 g + 0.5 kg = 1000 g
+        Weight w1     = new(500.0, WeightUnit.Gram);
+        Weight w2     = new(0.5,   WeightUnit.Kilogram);
+        Weight result = WeightAddition(w1, w2);
+        Weight expected = new(1000.0, WeightUnit.Gram);
+        Assert.That(result.Equals(expected), Is.True,
+            "500 g + 0.5 kg should return 1000 g.");
+    }
+
+    [Test]
+    public void GivenKilogramAndGram_WhenAddedWithTargetUnitGram_ThenShouldReturn2000Grams()
+    {
+        // 1 kg + 1000 g in Grams = 2000 g
+        Weight w1     = new(1.0,    WeightUnit.Kilogram);
+        Weight w2     = new(1000.0, WeightUnit.Gram);
+        Weight result = WeightAddition(w1, w2, WeightUnit.Gram);
+        Weight expected = new(2000.0, WeightUnit.Gram);
+        Assert.That(result.Equals(expected), Is.True,
+            "1 kg + 1000 g with target Gram should return 2000 g.");
+    }
+
+    [Test]
+    public void GivenWeightAddition_WhenAddedWithZero_ThenShouldReturnOriginal()
+    {
+        // 5 kg + 0 g = 5 kg
+        Weight w1     = new(5.0, WeightUnit.Kilogram);
+        Weight w2     = new(0.0, WeightUnit.Gram);
+        Weight result = WeightAddition(w1, w2);
+        Weight expected = new(5.0, WeightUnit.Kilogram);
+        Assert.That(result.Equals(expected), Is.True,
+            "5 kg + 0 g should return 5 kg (identity element).");
+    }
+
+    [Test]
+    public void GivenWeightAddition_WhenAddedWithNegative_ThenShouldReturnDifference()
+    {
+        // 5 kg + (-2000 g) = 3 kg
+        Weight w1     = new(5.0,     WeightUnit.Kilogram);
+        Weight w2     = new(-2000.0, WeightUnit.Gram);
+        Weight result = WeightAddition(w1, w2);
+        Weight expected = new(3.0, WeightUnit.Kilogram);
+        Assert.That(result.Equals(expected), Is.True,
+            "5 kg + (-2000 g) should return 3 kg.");
+    }
+
+    [Test]
+    public void GivenNullWeightOperand_WhenAdded_ThenShouldThrowArgumentNullException()
+    {
+        Weight w1 = new(1.0, WeightUnit.Kilogram);
+        Assert.Throws<ArgumentNullException>(() => w1.Add(null!),
+            "Add with null operand should throw ArgumentNullException.");
+    }
+
+    [Test]
+    public void GivenWeightAddition_WhenCommutative_ThenShouldBePhysicallyEqual()
+    {
+        // add(A, B, target) == add(B, A, target)
+        Weight kg    = new(1.0,    WeightUnit.Kilogram);
+        Weight grams = new(1000.0, WeightUnit.Gram);
+
+        Weight result1 = WeightAddition(kg,    grams, WeightUnit.Gram);
+        Weight result2 = WeightAddition(grams, kg,    WeightUnit.Gram);
+
+        Assert.That(result1.Equals(result2), Is.True,
+            "Weight addition with explicit target should be commutative.");
+    }
+
+    [Test]
+    public void GivenNaNWeight_WhenConstructed_ThenShouldThrowArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            _ = new Weight(double.NaN, WeightUnit.Kilogram));
+    }
+
+    [Test]
+    public void GivenInfinityWeight_WhenConstructed_ThenShouldThrowArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            _ = new Weight(double.PositiveInfinity, WeightUnit.Gram));
+    }
 }
