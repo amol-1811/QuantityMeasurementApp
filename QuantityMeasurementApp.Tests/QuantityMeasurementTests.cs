@@ -416,4 +416,171 @@ public class QuantityMeasurementTests
         Assert.That(LengthEquality(resultInFeet, resultInInches), Is.True,
             "2 ft and 24 in represent the same physical length.");
     }
+
+    // standalone LengthUnit tests
+
+    [Test]
+    public void GivenFeetUnit_WhenGetConversionFactor_ThenShouldReturn12()
+    {
+        double factor = LengthUnit.Feet.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(12.0).Within(Epsilon),
+            "FEET conversion factor relative to Inches should be 12.0.");
+    }
+
+    [Test]
+    public void GivenInchesUnit_WhenGetConversionFactor_ThenShouldReturn1()
+    {
+        double factor = LengthUnit.Inches.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(1.0).Within(Epsilon),
+            "INCHES conversion factor is 1.0 (base unit).");
+    }
+
+    [Test]
+    public void GivenYardsUnit_WhenGetConversionFactor_ThenShouldReturn36()
+    {
+        double factor = LengthUnit.Yards.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(36.0).Within(Epsilon),
+            "YARDS conversion factor relative to Inches should be 36.0.");
+    }
+
+    [Test]
+    public void GivenCentimetersUnit_WhenGetConversionFactor_ThenShouldReturnApprox0Point393701()
+    {
+        double factor = LengthUnit.Centimeters.GetConversionFactor();
+        Assert.That(factor, Is.EqualTo(0.393701).Within(Epsilon),
+            "CENTIMETERS conversion factor relative to Inches should be ~0.393701.");
+    }
+
+    //length unit conversion tests
+
+    [Test]
+    public void GivenFiveFeet_WhenConvertToBaseUnit_ThenShouldReturn60Inches()
+    {
+        double result = LengthUnit.Feet.ConvertToBaseUnit(5.0);
+        Assert.That(result, Is.EqualTo(60.0).Within(Epsilon),
+            "FEET.ConvertToBaseUnit: 5 ft should equal 60 in.");
+    }
+
+    [Test]
+    public void Given12Inches_WhenConvertToBaseUnit_ThenShouldReturn12()
+    {
+        double result = LengthUnit.Inches.ConvertToBaseUnit(12.0);
+        Assert.That(result, Is.EqualTo(12.0).Within(Epsilon),
+            "INCHES.ConvertToBaseUnit: already in base unit, should return unchanged.");
+    }
+
+    [Test]
+    public void GivenOneYard_WhenConvertToBaseUnit_ThenShouldReturn36Inches()
+    {
+        double result = LengthUnit.Yards.ConvertToBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(36.0).Within(Epsilon),
+            "YARDS.ConvertToBaseUnit: 1 yd should equal 36 in.");
+    }
+
+    [Test]
+    public void Given1Cm_WhenConvertToBaseUnit_ThenShouldReturnApprox0Point393701Inches()
+    {
+        double result = LengthUnit.Centimeters.ConvertToBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(0.393701).Within(Epsilon),
+            "CENTIMETERS.ConvertToBaseUnit: 1 cm should equal ~0.393701 in.");
+    }
+
+    // conversion from base unit tests
+
+    [Test]
+    public void Given24InchesBase_WhenConvertFromBaseToFeet_ThenShouldReturn2()
+    {
+        double result = LengthUnit.Feet.ConvertFromBaseUnit(24.0);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon),
+            "FEET.ConvertFromBaseUnit: 24 in base should return 2 ft.");
+    }
+
+    [Test]
+    public void Given12InchesBase_WhenConvertFromBaseToInches_ThenShouldReturn12()
+    {
+        double result = LengthUnit.Inches.ConvertFromBaseUnit(12.0);
+        Assert.That(result, Is.EqualTo(12.0).Within(Epsilon),
+            "INCHES.ConvertFromBaseUnit: base unit, should return unchanged.");
+    }
+
+    [Test]
+    public void Given36InchesBase_WhenConvertFromBaseToYards_ThenShouldReturn1()
+    {
+        double result = LengthUnit.Yards.ConvertFromBaseUnit(36.0);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon),
+            "YARDS.ConvertFromBaseUnit: 36 in base should return 1 yd.");
+    }
+
+    [Test]
+    public void Given1InchBase_WhenConvertFromBaseToCentimeters_ThenShouldReturnApprox2Point54()
+    {
+        double result = LengthUnit.Centimeters.ConvertFromBaseUnit(1.0);
+        Assert.That(result, Is.EqualTo(2.54).Within(Epsilon),
+            "CENTIMETERS.ConvertFromBaseUnit: 1 in base should return ~2.54 cm.");
+    }
+
+    //refactored Length tests to verify delegation to LengthUnit
+
+    [Test]
+    public void GivenRefactoredLength_WhenEqualityChecked_ThenShouldDelegateToUnit()
+    {
+        Length feet   = new(1.0,  LengthUnit.Feet);
+        Length inches = new(12.0, LengthUnit.Inches);
+        Assert.That(feet.Equals(inches), Is.True,
+            "Refactored Equals() should delegate to LengthUnit.ConvertToBaseUnit().");
+    }
+
+    [Test]
+    public void GivenRefactoredLength_WhenConvertTo_ThenShouldDelegateToUnit()
+    {
+        Length feet     = new(1.0, LengthUnit.Feet);
+        Length result   = feet.ConvertTo(LengthUnit.Inches);
+        Length expected = new(12.0, LengthUnit.Inches);
+        Assert.That(result.Equals(expected), Is.True,
+            "Refactored ConvertTo() should delegate to LengthUnit extension methods.");
+    }
+
+    [Test]
+    public void GivenRefactoredLength_WhenAdd_ThenShouldDelegateToUnit()
+    {
+        Length feet     = new(1.0,  LengthUnit.Feet);
+        Length inches   = new(12.0, LengthUnit.Inches);
+        Length result   = feet.Add(inches);
+        Length expected = new(2.0,  LengthUnit.Feet);
+        Assert.That(result.Equals(expected), Is.True,
+            "Refactored Add() should delegate to LengthUnit extension methods.");
+    }
+
+    [Test]
+    public void GivenRefactoredLength_WhenAddWithTargetUnit_ThenShouldDelegateToUnit()
+    {
+        Length feet     = new(1.0,  LengthUnit.Feet);
+        Length inches   = new(12.0, LengthUnit.Inches);
+        Length result   = feet.Add(inches, LengthUnit.Yards);
+        Length expected = new(0.667, LengthUnit.Yards);
+        Assert.That(result.Equals(expected), Is.True,
+            "Refactored Add(Length, LengthUnit) should delegate to LengthUnit methods.");
+    }
+
+    // round-trip conversion tests to verify consistency of refactored methods
+
+    [Test]
+    public void GivenFeetToInchesAndBack_WhenRefactoredConvert_ThenShouldPreserveValue()
+    {
+        double original   = 3.0;
+        double toInches   = Length.Convert(original, LengthUnit.Feet,   LengthUnit.Inches);
+        double backToFeet = Length.Convert(toInches,  LengthUnit.Inches, LengthUnit.Feet);
+        Assert.That(backToFeet, Is.EqualTo(original).Within(Epsilon),
+            "Round-trip Feet->Inches->Feet should preserve original value.");
+    }
+
+    [Test]
+    public void GivenYardsToInchesAndBack_WhenRefactoredConvert_ThenShouldPreserveValue()
+    {
+        double original    = 2.0;
+        double toInches    = Length.Convert(original, LengthUnit.Yards,  LengthUnit.Inches);
+        double backToYards = Length.Convert(toInches,  LengthUnit.Inches, LengthUnit.Yards);
+        Assert.That(backToYards, Is.EqualTo(original).Within(Epsilon),
+            "Round-trip Yards->Inches->Yards should preserve original value.");
+    }
 }
