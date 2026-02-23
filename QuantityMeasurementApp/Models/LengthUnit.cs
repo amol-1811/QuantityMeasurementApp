@@ -1,29 +1,40 @@
 namespace QuantityMeasurementApp.Models;
 
-public enum LengthUnit
+public sealed class LengthUnit : IMeasurable
 {
-    Feet,
-    Inches,
-    Yards,
-    Centimeters
-}
+    public static readonly LengthUnit Feet        = new("Feet",        12.0      );
+    public static readonly LengthUnit Inches      = new("Inches",      1.0       );
+    public static readonly LengthUnit Yards       = new("Yards",       36.0      );
+    public static readonly LengthUnit Centimeters = new("Centimeters", 0.393701  );
 
-public static class LengthUnitExtensions
-{
-    private static readonly Dictionary<LengthUnit, double> ConversionFactors = new()
+    // instance fields
+    private readonly string _name;
+    private readonly double _conversionFactor;
+
+    //private constructor to prevent external instantiation
+    private LengthUnit(string name, double conversionFactor)
     {
-        { LengthUnit.Feet,        12.0      }, 
-        { LengthUnit.Inches,      1.0       },
-        { LengthUnit.Yards,       36.0      },
-        { LengthUnit.Centimeters, 0.393701  }
-    };
+        _name             = name;
+        _conversionFactor = conversionFactor;
+    }
 
-    public static double GetConversionFactor(this LengthUnit unit) =>
-        ConversionFactors[unit];
+    public double GetConversionFactor() => _conversionFactor;
 
-    public static double ConvertToBaseUnit(this LengthUnit unit, double value) =>
-        Math.Round(value * ConversionFactors[unit], 9);
+    public double ConvertToBaseUnit(double value) =>
+        Math.Round(value * _conversionFactor, 9);
 
-    public static double ConvertFromBaseUnit(this LengthUnit unit, double baseValue) =>
-        Math.Round(baseValue / ConversionFactors[unit], 3);
+    public double ConvertFromBaseUnit(double baseValue) =>
+        Math.Round(baseValue / _conversionFactor, 3);
+
+    public static double Convert(
+        double value, LengthUnit sourceUnit, LengthUnit targetUnit)
+    {
+        if (!double.IsFinite(value))
+            throw new ArgumentException(
+                $"value must be finite. we got: {value}", nameof(value));
+        double baseValue = sourceUnit.ConvertToBaseUnit(value);
+        return targetUnit.ConvertFromBaseUnit(baseValue);
+    }
+
+    public override string ToString() => _name;
 }

@@ -1,30 +1,39 @@
 namespace QuantityMeasurementApp.Models;
-    public enum WeightUnit
-    {
-        Miligram,
-        Gram,
-        Kilogram,
-        Pound,
-        Tonne
-}
 
-public static class WeightUnitExtensions
+public sealed class WeightUnit : IMeasurable
 {
-    private static readonly Dictionary<WeightUnit, double> ConversionFactors = new()
+    public static readonly WeightUnit Milligram = new("Milligram", 0.001        );
+    public static readonly WeightUnit Gram      = new("Gram",      1.0          );
+    public static readonly WeightUnit Kilogram  = new("Kilogram",  1000.0       );
+    public static readonly WeightUnit Pound     = new("Pound",     453.592      );
+    public static readonly WeightUnit Tonne     = new("Tonne",     1_000_000.0  );
+
+    private readonly string _name;
+    private readonly double _conversionFactor;
+
+    private WeightUnit(string name, double conversionFactor)
     {
-        { WeightUnit.Miligram, 0.001     },
-        { WeightUnit.Gram,     1.0       },
-        { WeightUnit.Kilogram, 1000.0    },
-        { WeightUnit.Pound,    453.592   },
-        { WeightUnit.Tonne,    1_000_000 }
-    };
+        _name             = name;
+        _conversionFactor = conversionFactor;
+    }
 
-    public static double GetConversionFactor(this WeightUnit unit) =>
-        ConversionFactors[unit];
+    public double GetConversionFactor() => _conversionFactor;
 
-    public static double ConvertToBaseUnit(this WeightUnit unit, double value) =>
-        Math.Round(value * ConversionFactors[unit], 9);
+    public double ConvertToBaseUnit(double value) =>
+        Math.Round(value * _conversionFactor, 9);
 
-    public static double ConvertFromBaseUnit(this WeightUnit unit, double baseValue) =>
-        Math.Round(baseValue / ConversionFactors[unit], 2);
+    public double ConvertFromBaseUnit(double baseValue) =>
+        Math.Round(baseValue / _conversionFactor, 2);
+
+    public static double Convert(
+        double value, WeightUnit sourceUnit, WeightUnit targetUnit)
+    {
+        if (!double.IsFinite(value))
+            throw new ArgumentException(
+                $"value must be finite. we got: {value}", nameof(value));
+        double baseValue = sourceUnit.ConvertToBaseUnit(value);
+        return targetUnit.ConvertFromBaseUnit(baseValue);
+    }
+
+    public override string ToString() => _name;
 }
