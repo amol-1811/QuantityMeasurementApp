@@ -440,4 +440,270 @@ public class QuantityMeasurementTests
         Assert.That(diff.Value,  Is.EqualTo(8.0).Within(Epsilon));
         Assert.That(ratio,       Is.EqualTo(5.0).Within(Epsilon));
     }
+
+    //UC13 — Validation Tests: null operand and null target unit cases
+
+    [Test]
+    public void testValidation_NullOperand_ConsistentAcrossOperations()
+    {
+        var a = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+
+        // All three operations must throw ArgumentNullException for null
+        Assert.Throws<ArgumentNullException>(() => a.Add(null!),
+            "Add(null) should throw ArgumentNullException.");
+        Assert.Throws<ArgumentNullException>(() => a.Subtract(null!),
+            "Subtract(null) should throw ArgumentNullException.");
+        Assert.Throws<ArgumentNullException>(() => a.Divide(null!),
+            "Divide(null) should throw ArgumentNullException.");
+    }
+
+    [Test]
+    public void testValidation_NullTargetUnit_AddSubtractReject()
+    {
+        var a = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b = new Quantity<LengthUnit>(5.0,  LengthUnit.Feet);
+
+        Assert.Throws<ArgumentNullException>(() => a.Add(b, null!),
+            "Add(other, null) should throw ArgumentNullException.");
+        Assert.Throws<ArgumentNullException>(() => a.Subtract(b, null!),
+            "Subtract(other, null) should throw ArgumentNullException.");
+    }
+
+    //Arithmetic operation dispatch tests: ensures correct enum dispatch for each operation
+
+    [Test]
+    public void testArithmeticOperation_Add_EnumComputation()
+    {
+        // 10 ft + 5 ft = 15 ft — proves ADD enum dispatches correctly
+        var a      = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b      = new Quantity<LengthUnit>(5.0,  LengthUnit.Feet);
+        var result = a.Add(b);
+        Assert.That(result.Value, Is.EqualTo(15.0).Within(Epsilon),
+            "ADD operation: 10 ft + 5 ft should return 15 ft.");
+    }
+
+    [Test]
+    public void testArithmeticOperation_Subtract_EnumComputation()
+    {
+        // 10 ft - 5 ft = 5 ft — proves SUBTRACT enum dispatches correctly
+        var a      = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b      = new Quantity<LengthUnit>(5.0,  LengthUnit.Feet);
+        var result = a.Subtract(b);
+        Assert.That(result.Value, Is.EqualTo(5.0).Within(Epsilon),
+            "SUBTRACT operation: 10 ft - 5 ft should return 5 ft.");
+    }
+
+    [Test]
+    public void testArithmeticOperation_Divide_EnumComputation()
+    {
+        // 10 ft / 2 ft = 5.0 — proves DIVIDE enum dispatches correctly
+        var a         = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b         = new Quantity<LengthUnit>(2.0,  LengthUnit.Feet);
+        double result = a.Divide(b);
+        Assert.That(result, Is.EqualTo(5.0).Within(Epsilon),
+            "DIVIDE operation: 10 ft / 2 ft should return 5.0.");
+    }
+
+    [Test]
+    public void testArithmeticOperation_DivideByZero_ThrowsArithmeticException()
+    {
+        var a    = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var zero = new Quantity<LengthUnit>(0.0,  LengthUnit.Feet);
+        Assert.Throws<ArithmeticException>(() => a.Divide(zero),
+            "DIVIDE by zero should throw ArithmeticException from Compute().");
+    }
+
+    //perform base arithmetic tests: ensures that cross-unit operations correctly convert to base unit before computing
+
+    [Test]
+    public void testPerformBaseArithmetic_CrossUnit_CorrectlyConvertsBeforeOperating()
+    {
+        // 1 ft + 12 in: helper converts 1 ft → 12 in, 12 in → 12 in, adds = 24 in
+        // then converts back to Feet -> 2 ft
+        var feet   = new Quantity<LengthUnit>(1.0,  LengthUnit.Feet);
+        var inches = new Quantity<LengthUnit>(12.0, LengthUnit.Inches);
+        var result = feet.Add(inches);
+        Assert.That(result.Equals(new Quantity<LengthUnit>(2.0, LengthUnit.Feet)),
+            Is.True, "Cross-unit add via PerformBaseArithmetic should return 2 ft.");
+    }
+
+    [Test]
+    public void testPerformBaseArithmetic_Subtract_CrossUnit_CorrectlyConverts()
+    {
+        // 10 ft - 6 in: helper converts 10 ft → 120 in, 6 in → 6 in, diff = 114 in
+        // then converts back to Feet → 9.5 ft
+        var feet   = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var inches = new Quantity<LengthUnit>(6.0,  LengthUnit.Inches);
+        var result = feet.Subtract(inches);
+        Assert.That(result.Equals(new Quantity<LengthUnit>(9.5, LengthUnit.Feet)),
+            Is.True, "Cross-unit subtract via PerformBaseArithmetic should return 9.5 ft.");
+    }
+
+    [Test]
+    public void testPerformBaseArithmetic_Divide_CrossUnit_CorrectlyConverts()
+    {
+        // 24 in / 2 ft: helper converts 24 in → 24 in, 2 ft → 24 in, divides = 1.0
+        var inches = new Quantity<LengthUnit>(24.0, LengthUnit.Inches);
+        var feet   = new Quantity<LengthUnit>(2.0,  LengthUnit.Feet);
+        double result = inches.Divide(feet);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon),
+            "Cross-unit divide via PerformBaseArithmetic should return 1.0.");
+    }
+
+    //backward compatibility tests
+
+    [Test]
+    public void testSubtractionOfVolumesInSameUnit()
+    {
+        // UC13 backward compat: UC12 volume subtraction still works
+        var l1     = new Quantity<VolumeUnit>(10.0, VolumeUnit.Litre);
+        var l2     = new Quantity<VolumeUnit>(3.0,  VolumeUnit.Litre);
+        var result = l1.Subtract(l2);
+        Assert.That(result.Equals(new Quantity<VolumeUnit>(7.0, VolumeUnit.Litre)),
+            Is.True);
+    }
+
+    [Test]
+    public void testSubtractionOfVolumesWithDifferentUnits()
+    {
+        // 5 L - 500 mL = 4.5 L — UC12 behavior preserved via centralized helper
+        var l   = new Quantity<VolumeUnit>(5.0,   VolumeUnit.Litre);
+        var ml  = new Quantity<VolumeUnit>(500.0, VolumeUnit.Millilitre);
+        var res = l.Subtract(ml);
+        Assert.That(res.Equals(new Quantity<VolumeUnit>(4.5, VolumeUnit.Litre)),
+            Is.True);
+    }
+
+    [Test]
+    public void testSubtractionWithTargetUnit()
+    {
+        // 5 L - 2 L in Millilitre = 3000 mL — explicit target unit via helper
+        var l1     = new Quantity<VolumeUnit>(5.0, VolumeUnit.Litre);
+        var l2     = new Quantity<VolumeUnit>(2.0, VolumeUnit.Litre);
+        var result = l1.Subtract(l2, VolumeUnit.Millilitre);
+        Assert.That(result.Equals(new Quantity<VolumeUnit>(3000.0, VolumeUnit.Millilitre)),
+            Is.True);
+    }
+
+    [Test]
+    public void testSubtractionOfWeightsInSameUnit()
+    {
+        var kg1    = new Quantity<WeightUnit>(10.0, WeightUnit.Kilogram);
+        var kg2    = new Quantity<WeightUnit>(3.0,  WeightUnit.Kilogram);
+        var result = kg1.Subtract(kg2);
+        Assert.That(result.Equals(new Quantity<WeightUnit>(7.0, WeightUnit.Kilogram)),
+            Is.True);
+    }
+
+    [Test]
+    public void testSubtractionOfWeightsWithDifferentUnits()
+    {
+        // 10 kg - 5000 g = 5 kg — via centralized PerformBaseArithmetic
+        var kg     = new Quantity<WeightUnit>(10.0,   WeightUnit.Kilogram);
+        var grams  = new Quantity<WeightUnit>(5000.0, WeightUnit.Gram);
+        var result = kg.Subtract(grams);
+        Assert.That(result.Equals(new Quantity<WeightUnit>(5.0, WeightUnit.Kilogram)),
+            Is.True);
+    }
+
+    [Test]
+    public void testDivisionOfWeightsInSameUnit()
+    {
+        var kg1       = new Quantity<WeightUnit>(10.0, WeightUnit.Kilogram);
+        var kg2       = new Quantity<WeightUnit>(5.0,  WeightUnit.Kilogram);
+        double result = kg1.Divide(kg2);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void testDivisionOfWeightsWithDifferentUnits()
+    {
+        // 2000 g / 1 kg = 2.0
+        var g         = new Quantity<WeightUnit>(2000.0, WeightUnit.Gram);
+        var kg        = new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram);
+        double result = g.Divide(kg);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void testDivisionOfVolumesInSameUnit()
+    {
+        var l1        = new Quantity<VolumeUnit>(10.0, VolumeUnit.Litre);
+        var l2        = new Quantity<VolumeUnit>(5.0,  VolumeUnit.Litre);
+        double result = l1.Divide(l2);
+        Assert.That(result, Is.EqualTo(2.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void testDivisionOfVolumesWithDifferentUnits()
+    {
+        // 1000 mL / 1 L = 1.0
+        var ml        = new Quantity<VolumeUnit>(1000.0, VolumeUnit.Millilitre);
+        var l         = new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre);
+        double result = ml.Divide(l);
+        Assert.That(result, Is.EqualTo(1.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void testDivisionWithTargetUnit()
+    {
+        // 10 ft / 2 ft = 5.0 — Divide always dimensionless regardless of units
+        var a         = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b         = new Quantity<LengthUnit>(2.0,  LengthUnit.Feet);
+        double result = a.Divide(b);
+        Assert.That(result, Is.EqualTo(5.0).Within(Epsilon));
+    }
+
+    //DRY proof tests
+
+    [Test]
+    public void testAllOperations_AcrossAllCategories()
+    {
+        // Length
+        var lA = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var lB = new Quantity<LengthUnit>(2.0,  LengthUnit.Feet);
+        Assert.That(lA.Add(lB).Value,      Is.EqualTo(12.0).Within(Epsilon));
+        Assert.That(lA.Subtract(lB).Value, Is.EqualTo(8.0).Within(Epsilon));
+        Assert.That(lA.Divide(lB),         Is.EqualTo(5.0).Within(Epsilon));
+
+        // Weight
+        var wA = new Quantity<WeightUnit>(10.0, WeightUnit.Kilogram);
+        var wB = new Quantity<WeightUnit>(2.0,  WeightUnit.Kilogram);
+        Assert.That(wA.Add(wB).Value,      Is.EqualTo(12.0).Within(Epsilon));
+        Assert.That(wA.Subtract(wB).Value, Is.EqualTo(8.0).Within(Epsilon));
+        Assert.That(wA.Divide(wB),         Is.EqualTo(5.0).Within(Epsilon));
+
+        // Volume
+        var vA = new Quantity<VolumeUnit>(10.0, VolumeUnit.Litre);
+        var vB = new Quantity<VolumeUnit>(2.0,  VolumeUnit.Litre);
+        Assert.That(vA.Add(vB).Value,      Is.EqualTo(12.0).Within(Epsilon));
+        Assert.That(vA.Subtract(vB).Value, Is.EqualTo(8.0).Within(Epsilon));
+        Assert.That(vA.Divide(vB),         Is.EqualTo(5.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void testArithmetic_ChainOperations_SubtractThenDivide()
+    {
+        // (10 ft - 4 ft) / 3 ft = 2.0 — chaining works through refactored methods
+        var a = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b = new Quantity<LengthUnit>(4.0,  LengthUnit.Feet);
+        var c = new Quantity<LengthUnit>(3.0,  LengthUnit.Feet);
+        Assert.That(a.Subtract(b).Divide(c), Is.EqualTo(2.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void testImmutability_AfterAllOperations_ViaCentralizedHelper()
+    {
+        var a      = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var b      = new Quantity<LengthUnit>(3.0,  LengthUnit.Feet);
+        double aV  = a.Value;
+        double bV  = b.Value;
+
+        _ = a.Add(b);
+        _ = a.Subtract(b);
+        _ = a.Divide(b);
+
+        Assert.That(a.Value, Is.EqualTo(aV), "a unchanged after all ops.");
+        Assert.That(b.Value, Is.EqualTo(bV), "b unchanged after all ops.");
+    }
 }
