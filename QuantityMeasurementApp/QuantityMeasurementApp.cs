@@ -44,76 +44,89 @@ public class QuantityMeasurementApp
         return result;
     }
 
+    public static Quantity<U> DemonstrateSubtraction<U>(
+        Quantity<U> quantity1, Quantity<U> quantity2)
+        where U : IMeasurable
+    {
+        Quantity<U> result = quantity1.Subtract(quantity2);
+        Console.WriteLine($"Subtracting [{quantity1}] - [{quantity2}] → [{result}]");
+        return result;
+    }
+
+    public static Quantity<U> DemonstrateSubtraction<U>(
+        Quantity<U> quantity1, Quantity<U> quantity2, U targetUnit)
+        where U : IMeasurable
+    {
+        Quantity<U> result = quantity1.Subtract(quantity2, targetUnit);
+        Console.WriteLine(
+            $"Subtracting [{quantity1}] - [{quantity2}] in {targetUnit} → [{result}]");
+        return result;
+    }
+
+    public static double DemonstrateDivision<U>(
+        Quantity<U> quantity1, Quantity<U> quantity2)
+        where U : IMeasurable
+    {
+        double result = quantity1.Divide(quantity2);
+        Console.WriteLine($"Dividing [{quantity1}] ÷ [{quantity2}] → {result}");
+        return result;
+    }
+
     
 
     public static void Main(string[] args)
     {
-        Console.WriteLine("--- Generic Quantity<U> with IMeasurable  ---\n");
+        Console.WriteLine("--- Subtraction & Division  ---\n");
 
-        Console.WriteLine("--- Length Equality ---");
-        DemonstrateEquality(
-            new Quantity<LengthUnit>(1.0,  LengthUnit.Feet),
-            new Quantity<LengthUnit>(12.0, LengthUnit.Inches));
-        DemonstrateEquality(
-            new Quantity<LengthUnit>(1.0, LengthUnit.Yards),
-            new Quantity<LengthUnit>(3.0, LengthUnit.Feet));
+        Console.WriteLine("--- Length Subtraction ---");
+        DemonstrateSubtraction(
+            new Quantity<LengthUnit>(10.0, LengthUnit.Feet),
+            new Quantity<LengthUnit>(6.0,  LengthUnit.Inches));
+        DemonstrateSubtraction(
+            new Quantity<LengthUnit>(10.0, LengthUnit.Feet),
+            new Quantity<LengthUnit>(6.0,  LengthUnit.Inches),
+            LengthUnit.Inches);
 
-        Console.WriteLine("\n--- Length Conversion ---");
-        DemonstrateConversion(
-            new Quantity<LengthUnit>(1.0, LengthUnit.Feet), LengthUnit.Inches);
-        DemonstrateConversion(
-            new Quantity<LengthUnit>(1.0, LengthUnit.Yards), LengthUnit.Inches);
+        Console.WriteLine("\n--- Weight Subtraction ---");
+        DemonstrateSubtraction(
+            new Quantity<WeightUnit>(10.0,  WeightUnit.Kilogram),
+            new Quantity<WeightUnit>(5000.0, WeightUnit.Gram));
+        DemonstrateSubtraction(
+            new Quantity<WeightUnit>(10.0,  WeightUnit.Kilogram),
+            new Quantity<WeightUnit>(5000.0, WeightUnit.Gram),
+            WeightUnit.Gram);
 
-        Console.WriteLine("\n--- Length Addition ---");
-        DemonstrateAddition(
-            new Quantity<LengthUnit>(1.0,  LengthUnit.Feet),
-            new Quantity<LengthUnit>(12.0, LengthUnit.Inches),
-            LengthUnit.Feet);
+        Console.WriteLine("\n--- Volume Subtraction ---");
+        DemonstrateSubtraction(
+            new Quantity<VolumeUnit>(5.0, VolumeUnit.Litre),
+            new Quantity<VolumeUnit>(500.0, VolumeUnit.Millilitre));
+        DemonstrateSubtraction(
+            new Quantity<VolumeUnit>(5.0, VolumeUnit.Litre),
+            new Quantity<VolumeUnit>(2.0,  VolumeUnit.Litre),
+            VolumeUnit.Millilitre);
 
-        Console.WriteLine("\n--- Weight Equality ---");
-        DemonstrateEquality(
-            new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram),
-            new Quantity<WeightUnit>(1000.0, WeightUnit.Gram));
-        DemonstrateEquality(
-            new Quantity<WeightUnit>(1.0, WeightUnit.Pound),
-            new Quantity<WeightUnit>(453.592, WeightUnit.Gram));
+        Console.WriteLine("\n--- Length Division ---");
+        DemonstrateDivision(
+            new Quantity<LengthUnit>(10.0, LengthUnit.Feet),
+            new Quantity<LengthUnit>(2.0,  LengthUnit.Feet));
+        DemonstrateDivision(
+            new Quantity<LengthUnit>(24.0, LengthUnit.Inches),
+            new Quantity<LengthUnit>(2.0,  LengthUnit.Feet));
 
-        Console.WriteLine("\n--- Weight Conversion ---");
-        DemonstrateConversion(
-            new Quantity<WeightUnit>(1.0, WeightUnit.Kilogram), WeightUnit.Gram);
+        Console.WriteLine("\n--- Weight Division ---");
+        DemonstrateDivision(
+            new Quantity<WeightUnit>(10.0, WeightUnit.Kilogram),
+            new Quantity<WeightUnit>(5.0,  WeightUnit.Kilogram));
+        DemonstrateDivision(
+            new Quantity<WeightUnit>(2000.0, WeightUnit.Gram),
+            new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram));
 
-        Console.WriteLine("\n--- Weight Addition ---");
-        DemonstrateAddition(
-            new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram),
-            new Quantity<WeightUnit>(1000.0, WeightUnit.Gram),
-            WeightUnit.Kilogram);
-        DemonstrateAddition(
-            new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram),
-            new Quantity<WeightUnit>(2.20462, WeightUnit.Pound),
-            WeightUnit.Kilogram);
-
-        Console.WriteLine("\n--- Volume Equality ---");
-        DemonstrateEquality(
-            new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre),
-            new Quantity<VolumeUnit>(1000.0, VolumeUnit.Millilitre));
-        DemonstrateEquality(
-            new Quantity<VolumeUnit>(1.0,     VolumeUnit.Gallon),
-            new Quantity<VolumeUnit>(3.78541, VolumeUnit.Litre));
-
-        Console.WriteLine("\n--- Volume Conversion ---");
-        DemonstrateConversion(
-            new Quantity<VolumeUnit>(1.0, VolumeUnit.Litre), VolumeUnit.Millilitre);
-        DemonstrateConversion(
-            new Quantity<VolumeUnit>(1.0, VolumeUnit.Gallon), VolumeUnit.Litre);
-
-        Console.WriteLine("\n--- Volume Addition ---");
-        DemonstrateAddition(
-            new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre),
+        Console.WriteLine("\n--- Volume Division ---");
+        DemonstrateDivision(
+            new Quantity<VolumeUnit>(5.0,  VolumeUnit.Litre),
+            new Quantity<VolumeUnit>(10.0, VolumeUnit.Litre));
+        DemonstrateDivision(
             new Quantity<VolumeUnit>(1000.0, VolumeUnit.Millilitre),
-            VolumeUnit.Litre);
-        DemonstrateAddition(
-            new Quantity<VolumeUnit>(1.0,     VolumeUnit.Gallon),
-            new Quantity<VolumeUnit>(3.78541, VolumeUnit.Litre),
-            VolumeUnit.Gallon);
+            new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre));
     }
 }
