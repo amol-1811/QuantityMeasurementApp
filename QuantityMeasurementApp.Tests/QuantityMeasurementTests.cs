@@ -706,4 +706,274 @@ public class QuantityMeasurementTests
         Assert.That(a.Value, Is.EqualTo(aV), "a unchanged after all ops.");
         Assert.That(b.Value, Is.EqualTo(bV), "b unchanged after all ops.");
     }
+
+    //UC14 — Temperature: Arithmetic Support Tests
+
+    [Test]
+    public void GivenTemperatureUnit_WhenSupportsArithmetic_ThenShouldReturnFalse()
+    {
+        Assert.That(TemperatureUnit.Celsius.SupportsArithmetic(),    Is.False);
+        Assert.That(TemperatureUnit.Fahrenheit.SupportsArithmetic(), Is.False);
+        Assert.That(TemperatureUnit.Kelvin.SupportsArithmetic(),     Is.False);
+    }
+
+    [Test]
+    public void GivenLengthUnit_WhenSupportsArithmetic_ThenShouldReturnTrue()
+    {
+        Assert.That(LengthUnit.Feet.SupportsArithmetic(),       Is.True);
+        Assert.That(WeightUnit.Kilogram.SupportsArithmetic(),   Is.True);
+        Assert.That(VolumeUnit.Litre.SupportsArithmetic(),      Is.True);
+    }
+
+    [Test]
+    public void GivenTemperatureUnit_WhenValidateOperationSupportCalled_ThenShouldThrow()
+    {
+        Assert.Throws<NotSupportedException>(
+            () => TemperatureUnit.Celsius.ValidateOperationSupport("Add"));
+        Assert.Throws<NotSupportedException>(
+            () => TemperatureUnit.Fahrenheit.ValidateOperationSupport("Subtract"));
+        Assert.Throws<NotSupportedException>(
+            () => TemperatureUnit.Celsius.ValidateOperationSupport("Divide"));
+    }
+
+    [Test]
+    public void GivenLengthUnit_WhenValidateOperationSupportCalled_ThenShouldNotThrow()
+    {
+        // Default no-op — should not throw for Length/Weight/Volume
+        Assert.DoesNotThrow(() => LengthUnit.Feet.ValidateOperationSupport("Add"));
+        Assert.DoesNotThrow(() => WeightUnit.Kilogram.ValidateOperationSupport("Divide"));
+        Assert.DoesNotThrow(() => VolumeUnit.Litre.ValidateOperationSupport("Subtract"));
+    }
+
+    //temperature equality tests
+
+    [Test]
+    public void testTemperatureUnitComparison()
+    {
+        // 0°C == 32°F
+        var celsius     = new Quantity<TemperatureUnit>(0.0,  TemperatureUnit.Celsius);
+        var fahrenheit  = new Quantity<TemperatureUnit>(32.0, TemperatureUnit.Fahrenheit);
+        Assert.That(DemonstrateEquality(celsius, fahrenheit), Is.True,
+            "0°C should equal 32°F.");
+    }
+
+    [Test]
+    public void GivenTemperature_100Celsius_212Fahrenheit_WhenCompared_ShouldBeEqual()
+    {
+        var c = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var f = new Quantity<TemperatureUnit>(212.0, TemperatureUnit.Fahrenheit);
+        Assert.That(c.Equals(f), Is.True, "100°C should equal 212°F.");
+    }
+
+    [Test]
+    public void GivenTemperature_Negative40_WhenCompared_ShouldBeEqualInBothScales()
+    {
+        // -40°C == -40°F (the famous equal point)
+        var c = new Quantity<TemperatureUnit>(-40.0, TemperatureUnit.Celsius);
+        var f = new Quantity<TemperatureUnit>(-40.0, TemperatureUnit.Fahrenheit);
+        Assert.That(c.Equals(f), Is.True, "-40°C should equal -40°F.");
+    }
+
+    [Test]
+    public void GivenTemperature_0Celsius_273Point15Kelvin_WhenCompared_ShouldBeEqual()
+    {
+        var c = new Quantity<TemperatureUnit>(0.0,    TemperatureUnit.Celsius);
+        var k = new Quantity<TemperatureUnit>(273.15, TemperatureUnit.Kelvin);
+        Assert.That(c.Equals(k), Is.True, "0°C should equal 273.15 K.");
+    }
+
+    [Test]
+    public void GivenTemperature_100Celsius_373Point15Kelvin_WhenCompared_ShouldBeEqual()
+    {
+        var c = new Quantity<TemperatureUnit>(100.0,  TemperatureUnit.Celsius);
+        var k = new Quantity<TemperatureUnit>(373.15, TemperatureUnit.Kelvin);
+        Assert.That(c.Equals(k), Is.True, "100°C should equal 373.15 K.");
+    }
+
+    [Test]
+    public void GivenSameCelsiusValues_WhenCompared_ShouldBeEqual()
+    {
+        var a = new Quantity<TemperatureUnit>(25.0, TemperatureUnit.Celsius);
+        var b = new Quantity<TemperatureUnit>(25.0, TemperatureUnit.Celsius);
+        Assert.That(a.Equals(b), Is.True);
+    }
+
+    [Test]
+    public void GivenDifferentCelsiusValues_WhenCompared_ShouldNotBeEqual()
+    {
+        var a = new Quantity<TemperatureUnit>(50.0,  TemperatureUnit.Celsius);
+        var b = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        Assert.That(a.Equals(b), Is.False);
+    }
+
+    [Test]
+    public void GivenTemperatureSymmetricEquality_WhenCompared_ShouldHold()
+    {
+        var c = new Quantity<TemperatureUnit>(0.0,  TemperatureUnit.Celsius);
+        var f = new Quantity<TemperatureUnit>(32.0, TemperatureUnit.Fahrenheit);
+        Assert.That(c.Equals(f) && f.Equals(c), Is.True,
+            "Temperature equality should be symmetric.");
+    }
+
+    [Test]
+    public void GivenTemperatureSameReference_WhenCompared_ShouldBeEqual()
+    {
+        var c = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        Assert.That(c.Equals(c), Is.True);
+    }
+
+    [Test]
+    public void GivenTemperatureAndNull_WhenCompared_ShouldReturnFalse()
+    {
+        var c = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        Assert.That(c.Equals(null), Is.False);
+    }
+
+    //temperature conversion tests
+
+    [Test]
+    public void testTemperatureUnitConversion()
+    {
+        // 100°C → 212°F
+        var celsius = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var result  = DemonstrateConversion(celsius, TemperatureUnit.Fahrenheit);
+        Assert.That(result.Value, Is.EqualTo(212.0).Within(Epsilon),
+            "100°C should convert to 212°F.");
+    }
+
+    [Test]
+    public void GivenFahrenheit_32_WhenConvertedToCelsius_ShouldReturn0()
+    {
+        var f      = new Quantity<TemperatureUnit>(32.0, TemperatureUnit.Fahrenheit);
+        var result = f.ConvertTo(TemperatureUnit.Celsius);
+        Assert.That(result.Value, Is.EqualTo(0.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void GivenCelsius_0_WhenConvertedToKelvin_ShouldReturn273Point15()
+    {
+        var c      = new Quantity<TemperatureUnit>(0.0, TemperatureUnit.Celsius);
+        var result = c.ConvertTo(TemperatureUnit.Kelvin);
+        Assert.That(result.Value, Is.EqualTo(273.15).Within(Epsilon));
+    }
+
+    [Test]
+    public void GivenKelvin_0_WhenConvertedToCelsius_ShouldReturnAbsoluteZero()
+    {
+        var k      = new Quantity<TemperatureUnit>(0.0, TemperatureUnit.Kelvin);
+        var result = k.ConvertTo(TemperatureUnit.Celsius);
+        Assert.That(result.Value, Is.EqualTo(-273.15).Within(Epsilon));
+    }
+
+    [Test]
+    public void GivenCelsius_WhenRoundTrippedThroughFahrenheit_ShouldPreserveValue()
+    {
+        double original  = 37.0; // body temperature
+        var    c         = new Quantity<TemperatureUnit>(original, TemperatureUnit.Celsius);
+        var    f         = c.ConvertTo(TemperatureUnit.Fahrenheit);
+        var    backToC   = f.ConvertTo(TemperatureUnit.Celsius);
+        Assert.That(backToC.Value, Is.EqualTo(original).Within(Epsilon),
+            "Round-trip Celsius→Fahrenheit→Celsius should preserve value.");
+    }
+
+    [Test]
+    public void GivenCelsius_WhenConvertedToSameUnit_ShouldReturnUnchanged()
+    {
+        var c      = new Quantity<TemperatureUnit>(50.0, TemperatureUnit.Celsius);
+        var result = c.ConvertTo(TemperatureUnit.Celsius);
+        Assert.That(result.Value, Is.EqualTo(50.0).Within(Epsilon));
+    }
+
+    [Test]
+    public void GivenNegativeCelsius_WhenConvertedToFahrenheit_ShouldBeCorrect()
+    {
+        // -20°C → -4°F
+        var c      = new Quantity<TemperatureUnit>(-20.0, TemperatureUnit.Celsius);
+        var result = c.ConvertTo(TemperatureUnit.Fahrenheit);
+        Assert.That(result.Value, Is.EqualTo(-4.0).Within(Epsilon));
+    }
+
+    //temperature unsupported operation tests
+
+    [Test]
+    public void testTemperatureUnitUnsupportedAddition()
+    {
+        var c1 = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var c2 = new Quantity<TemperatureUnit>(50.0,  TemperatureUnit.Celsius);
+        Assert.Throws<NotSupportedException>(() => c1.Add(c2),
+            "Add should throw NotSupportedException for temperature.");
+    }
+
+    [Test]
+    public void GivenTemperature_WhenSubtracted_ShouldThrowNotSupportedException()
+    {
+        var c1 = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var c2 = new Quantity<TemperatureUnit>(50.0,  TemperatureUnit.Celsius);
+        Assert.Throws<NotSupportedException>(() => c1.Subtract(c2),
+            "Subtract should throw NotSupportedException for temperature.");
+    }
+
+    [Test]
+    public void GivenTemperature_WhenDivided_ShouldThrowNotSupportedException()
+    {
+        var c1 = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var c2 = new Quantity<TemperatureUnit>(50.0,  TemperatureUnit.Celsius);
+        Assert.Throws<NotSupportedException>(() => c1.Divide(c2),
+            "Divide should throw NotSupportedException for temperature.");
+    }
+
+    [Test]
+    public void GivenTemperatureUnsupportedOp_WhenMessageChecked_ShouldBeInformative()
+    {
+        var c1 = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var c2 = new Quantity<TemperatureUnit>(50.0,  TemperatureUnit.Celsius);
+        var ex = Assert.Throws<NotSupportedException>(() => c1.Add(c2));
+        Assert.That(ex!.Message, Does.Contain("does not support"),
+            "Exception message should explain why operation is unsupported.");
+    }
+
+    //temperature cross-category comparison tests
+
+    [Test]
+    public void GivenTemperatureAndLength_WhenCompared_ShouldReturnFalse()
+    {
+        var temp = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+        var feet = new Quantity<LengthUnit>(100.0,      LengthUnit.Feet);
+        Assert.That(temp.Equals((object)feet), Is.False,
+            "Temperature and Length are incompatible categories.");
+    }
+
+    [Test]
+    public void GivenTemperatureAndWeight_WhenCompared_ShouldReturnFalse()
+    {
+        var temp = new Quantity<TemperatureUnit>(50.0, TemperatureUnit.Celsius);
+        var kg   = new Quantity<WeightUnit>(50.0,      WeightUnit.Kilogram);
+        Assert.That(temp.Equals((object)kg), Is.False);
+    }
+
+    [Test]
+    public void GivenTemperatureAndVolume_WhenCompared_ShouldReturnFalse()
+    {
+        var temp  = new Quantity<TemperatureUnit>(25.0, TemperatureUnit.Celsius);
+        var litre = new Quantity<VolumeUnit>(25.0,      VolumeUnit.Litre);
+        Assert.That(temp.Equals((object)litre), Is.False);
+    }
+
+    //temperature cross-category arithmetic tests
+
+    [Test]
+    public void GivenAllPreviousCategories_WhenArithmeticUsed_ShouldStillWork()
+    {
+        var l1 = new Quantity<LengthUnit>(10.0, LengthUnit.Feet);
+        var l2 = new Quantity<LengthUnit>(2.0,  LengthUnit.Feet);
+        Assert.That(l1.Add(l2).Value,      Is.EqualTo(12.0).Within(Epsilon));
+        Assert.That(l1.Subtract(l2).Value, Is.EqualTo(8.0).Within(Epsilon));
+        Assert.That(l1.Divide(l2),         Is.EqualTo(5.0).Within(Epsilon));
+
+        var w1 = new Quantity<WeightUnit>(10.0, WeightUnit.Kilogram);
+        var w2 = new Quantity<WeightUnit>(2.0,  WeightUnit.Kilogram);
+        Assert.DoesNotThrow(() => w1.Add(w2));
+        Assert.DoesNotThrow(() => w1.Subtract(w2));
+        Assert.DoesNotThrow(() => w1.Divide(w2));
+    }
 }

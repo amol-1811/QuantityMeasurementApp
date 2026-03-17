@@ -35,5 +35,8 @@ public sealed class WeightUnit : IMeasurable
         return targetUnit.ConvertFromBaseUnit(baseValue);
     }
 
+    public bool SupportsArithmetic() => true;
+    public void ValidateOperationSupport(string operation) { }  // no-op for Weight
+
     public override string ToString() => _name;
 }

@@ -60,6 +60,9 @@ public class Quantity<U> where U : IMeasurable
             throw new ArgumentException(
                 $"Cannot perform arithmetic on different measurement categories: " +
                 $"'{_unit.GetType().Name}' and '{other._unit.GetType().Name}'.");
+                
+        _unit.ValidateOperationSupport(typeof(U).Name);
+
         if (!double.IsFinite(_value))
             throw new ArgumentException(
                 $"This quantity's value is not finite: {_value}");

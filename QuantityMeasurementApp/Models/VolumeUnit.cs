@@ -17,7 +17,7 @@ public sealed class VolumeUnit : IMeasurable
         _name             = name;
         _conversionFactor = conversionFactor;
     }
-    
+
     public double GetConversionFactor() => _conversionFactor;
 
     public double ConvertToBaseUnit(double value) =>
@@ -37,5 +37,7 @@ public sealed class VolumeUnit : IMeasurable
         return targetUnit.ConvertFromBaseUnit(baseValue);
     }
 
+    public bool SupportsArithmetic() => true;
+    public void ValidateOperationSupport(string operation) { }  // no-op for Volume
     public override string ToString() => _name;
 }

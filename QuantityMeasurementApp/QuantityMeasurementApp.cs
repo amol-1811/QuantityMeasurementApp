@@ -76,57 +76,46 @@ public class QuantityMeasurementApp
 
     public static void Main(string[] args)
     {
-        Console.WriteLine("--- Subtraction & Division  ---\n");
+        Console.WriteLine("--- Temperature with Selective Arithmetic  ---\n");
 
-        Console.WriteLine("--- Length Subtraction ---");
-        DemonstrateSubtraction(
-            new Quantity<LengthUnit>(10.0, LengthUnit.Feet),
-            new Quantity<LengthUnit>(6.0,  LengthUnit.Inches));
-        DemonstrateSubtraction(
-            new Quantity<LengthUnit>(10.0, LengthUnit.Feet),
-            new Quantity<LengthUnit>(6.0,  LengthUnit.Inches),
-            LengthUnit.Inches);
+        Console.WriteLine("--- Temperature Equality ---");
+        DemonstrateEquality(
+            new Quantity<TemperatureUnit>(0.0,  TemperatureUnit.Celsius),
+            new Quantity<TemperatureUnit>(32.0, TemperatureUnit.Fahrenheit));
+        DemonstrateEquality(
+            new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius),
+            new Quantity<TemperatureUnit>(212.0, TemperatureUnit.Fahrenheit));
 
-        Console.WriteLine("\n--- Weight Subtraction ---");
-        DemonstrateSubtraction(
-            new Quantity<WeightUnit>(10.0,  WeightUnit.Kilogram),
-            new Quantity<WeightUnit>(5000.0, WeightUnit.Gram));
-        DemonstrateSubtraction(
-            new Quantity<WeightUnit>(10.0,  WeightUnit.Kilogram),
-            new Quantity<WeightUnit>(5000.0, WeightUnit.Gram),
-            WeightUnit.Gram);
+        Console.WriteLine("\n--- Temperature Conversion ---");
+        DemonstrateConversion(
+            new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius),
+            TemperatureUnit.Fahrenheit);
+        DemonstrateConversion(
+            new Quantity<TemperatureUnit>(32.0, TemperatureUnit.Fahrenheit),
+            TemperatureUnit.Celsius);
+        DemonstrateConversion(
+            new Quantity<TemperatureUnit>(0.0, TemperatureUnit.Celsius),
+            TemperatureUnit.Kelvin);
 
-        Console.WriteLine("\n--- Volume Subtraction ---");
-        DemonstrateSubtraction(
-            new Quantity<VolumeUnit>(5.0, VolumeUnit.Litre),
-            new Quantity<VolumeUnit>(500.0, VolumeUnit.Millilitre));
-        DemonstrateSubtraction(
-            new Quantity<VolumeUnit>(5.0, VolumeUnit.Litre),
-            new Quantity<VolumeUnit>(2.0,  VolumeUnit.Litre),
-            VolumeUnit.Millilitre);
+        Console.WriteLine("\n--- Temperature Unsupported Operations (graceful error) ---");
+        try
+        {
+            var celsius = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+            celsius.Add(new Quantity<TemperatureUnit>(50.0, TemperatureUnit.Celsius));
+        }
+        catch (NotSupportedException e)
+        {
+            Console.WriteLine($"Cannot add absolute temperatures: {e.Message}");
+        }
 
-        Console.WriteLine("\n--- Length Division ---");
-        DemonstrateDivision(
-            new Quantity<LengthUnit>(10.0, LengthUnit.Feet),
-            new Quantity<LengthUnit>(2.0,  LengthUnit.Feet));
-        DemonstrateDivision(
-            new Quantity<LengthUnit>(24.0, LengthUnit.Inches),
-            new Quantity<LengthUnit>(2.0,  LengthUnit.Feet));
-
-        Console.WriteLine("\n--- Weight Division ---");
-        DemonstrateDivision(
-            new Quantity<WeightUnit>(10.0, WeightUnit.Kilogram),
-            new Quantity<WeightUnit>(5.0,  WeightUnit.Kilogram));
-        DemonstrateDivision(
-            new Quantity<WeightUnit>(2000.0, WeightUnit.Gram),
-            new Quantity<WeightUnit>(1.0,    WeightUnit.Kilogram));
-
-        Console.WriteLine("\n--- Volume Division ---");
-        DemonstrateDivision(
-            new Quantity<VolumeUnit>(5.0,  VolumeUnit.Litre),
-            new Quantity<VolumeUnit>(10.0, VolumeUnit.Litre));
-        DemonstrateDivision(
-            new Quantity<VolumeUnit>(1000.0, VolumeUnit.Millilitre),
-            new Quantity<VolumeUnit>(1.0,    VolumeUnit.Litre));
+        try
+        {
+            var celsius = new Quantity<TemperatureUnit>(100.0, TemperatureUnit.Celsius);
+            celsius.Divide(new Quantity<TemperatureUnit>(50.0, TemperatureUnit.Celsius));
+        }
+        catch (NotSupportedException e)
+        {
+            Console.WriteLine($"Cannot divide absolute temperatures: {e.Message}");
+        }
     }
 }
